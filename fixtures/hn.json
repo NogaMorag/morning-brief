@@ -1,0 +1,36 @@
+{
+ "hits": [
+  {
+   "objectID": "101",
+   "title": "Clusters on the legacy CNI plugin lose pod networking after upgrading to Kubernetes 1.36",
+   "url": "https://example.com/blog/k8s-136-cni-report",
+   "points": 312,
+   "created_at": "2026-10-02T08:10:00Z",
+   "_offline_page": "Several operators report that clusters running the legacy CNI plugin lose pod networking right after upgrading to Kubernetes 1.36. The regression appears when the plugin's old iptables mode is still enabled. Maintainers recommend switching to the new dataplane before upgrading and have opened an issue tracking a fix for the 1.36.1 patch release."
+  },
+  {
+   "objectID": "102",
+   "title": "CVE-2026-1234: OpenSSH agent forwarding RCE patched",
+   "url": "https://example.com/security/cve-2026-1234",
+   "points": 540,
+   "created_at": "2026-10-01T15:00:00Z",
+   "_offline_page": "A remote code execution flaw in OpenSSH agent forwarding, tracked as CVE-2026-1234, has been patched. An attacker who controls a host you forward your agent to can run code on your machine. Administrators should upgrade to the fixed release and disable agent forwarding to untrusted hosts in the meantime."
+  },
+  {
+   "objectID": "103",
+   "title": "Show HN: a 3B model that matches last year's frontier on coding benchmarks",
+   "url": "https://example.com/research/small-coding-model",
+   "points": 420,
+   "created_at": "2026-09-30T18:00:00Z",
+   "_offline_page": "A new 3-billion-parameter model matches last year's frontier models on several coding benchmarks while running on a laptop. The authors released weights and training recipe, and note that results on long-context tasks still lag behind much larger models."
+  },
+  {
+   "objectID": "104",
+   "title": "Ask HN: how do you track LLM costs in production?",
+   "url": null,
+   "points": 95,
+   "created_at": "2026-10-02T05:00:00Z",
+   "story_text": "<p>We run several LLM-backed features in production and our provider bill is hard to attribute to features or customers.</p><p>How do you track cost per request, per feature and per tenant? Do you log token counts in your own database, use a gateway, or rely on provider dashboards? We are especially interested in how you alert on sudden cost spikes.</p>"
+  }
+ ]
+}

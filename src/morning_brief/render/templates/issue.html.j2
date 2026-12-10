@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="{{ issue.language }}" dir="{{ dir }}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ L.title }} · {{ issue.date }}</title>
+<style>
+body{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;max-width:720px;margin:2rem auto;padding:0 1rem;line-height:1.65;color:#1a1a1a;background:#fff}
+h1{font-size:1.6rem;margin-bottom:.2rem}h2{font-size:1.2rem;border-bottom:2px solid #e5e5e5;padding-bottom:.3rem;margin-top:2rem}
+h3{margin:1.6rem 0 .3rem;font-size:1.1rem}ul{padding-inline-start:1.3rem}li{margin:.25rem 0}
+.why{margin:.6rem 0}.meta{color:#666;font-size:.85rem}.ctx{background:#f4f6f8;padding:.6rem .9rem;border-radius:6px;border-inline-start:3px solid #8aa}
+a{color:#0b5cad}.theme{color:#444}.more li{margin:.7rem 0}
+@media (prefers-color-scheme:dark){body{background:#16181b;color:#e6e6e6}.ctx{background:#20252b}.meta{color:#9aa}a{color:#7db7ff}h2{border-color:#333}.theme{color:#bbb}}
+</style>
+</head>
+<body>
+<h1>{{ L.title }} · {{ issue.date }}</h1>
+<p>{{ issue.greeting_line }}</p>
+{% if issue.theme and issue.theme != 'none' %}<p class="theme"><em>{{ issue.theme }}</em></p>{% endif %}
+{% if not issue.top_stories and not issue.more_stories %}<p class="note"><em>{{ L.empty }}</em></p>{% endif %}
+{% if issue.top_stories %}<h2>{{ L.top }}</h2>{% endif %}
+{% for item in issue.top_stories %}
+<h3>{{ loop.index }}. {{ item.headline }}</h3>
+<ul>{% for b in item.bullets %}<li>{{ b }}</li>{% endfor %}</ul>
+<p class="why"><strong>{{ L.why }}:</strong> {{ item.why_it_matters }}</p>
+{% if item.research %}<p class="ctx"><strong>{{ L.context }}:</strong> {{ item.research.context }} <strong>{{ L.key_fact }}:</strong> {{ item.research.key_fact }}{% if item.research_sources %}<br><span class="meta">{{ L.research_sources }}: {% for r in item.research_sources %}<a href="{{ r.url }}">{{ r.title }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</span>{% endif %}</p>{% endif %}
+{% if item.excerpt_only %}<p class="meta"><em>{{ L.excerpt }}</em></p>{% endif %}
+<p class="meta">{{ L.source }}: <a href="{{ item.url }}">{{ item.source }}</a>{% for c in item.also_covered %} · {{ L.also }} <a href="{{ c.url }}">{{ c.source }}</a>{% endfor %}
+{% if item.follow_up_of %}<br>{{ L.follow }} {{ item.follow_up_of.day }}: <a href="{{ item.follow_up_of.url }}">{{ L.earlier }}</a>{% endif %}</p>
+{% endfor %}
+{% if issue.more_stories %}<h2>{{ L.more }}</h2>{% endif %}
+<ul class="more">
+{% for item in issue.more_stories %}
+<li><strong>{{ item.headline }}</strong> — {{ item.bullets[0] if item.bullets else '' }} <a href="{{ item.url }}">{{ item.source }}</a>{% if item.excerpt_only %} · {{ L.excerpt_short }}{% endif %}{% if item.follow_up_of %} · {{ L.follow_short }}{% endif %}</li>
+{% endfor %}
+</ul>
+{% if issue.skipped_note %}<p class="meta"><em>{{ issue.skipped_note }}</em></p>{% endif %}
+<hr>
+<p class="meta">{{ L.generated }} · prompt {{ issue.metadata.get('prompt_version', '?') }} · model {{ issue.metadata.get('model_fast', '?') }} · {{ L.cost }} ${{ '%.4f' % issue.metadata.get('cost_usd', 0) }}</p>
+</body>
+</html>

@@ -1,0 +1,46 @@
+# The reader profile. No name, no email: identity lives in .env and in secrets, not here.
+language: he
+issue_size: 10
+top_stories: 3
+follow_up_days: 14
+topics:
+  - name: rust and build tooling
+    weight: 1.0
+    keywords: [rust, cargo, compile, build cache, toolchain]
+  - name: python ecosystem
+    weight: 0.8
+    keywords: [python, uv, pytest, pydantic, django]
+  - name: ai engineering
+    weight: 1.0
+    keywords: [llm, rag, embedding, agent, eval, prompt]
+  - name: kubernetes and cloud operations
+    weight: 0.6
+    keywords: [kubernetes, helm, cluster, cloud, outage, postmortem]
+  - name: security
+    weight: 0.7
+    keywords: [cve, breach, vulnerability, passkey, supply chain]
+skip_topics: [sports, celebrity, crypto trading]
+sources:
+  - name: hn
+    kind: hn
+    weight: 0.9
+  - name: rust-blog
+    kind: rss
+    url: https://blog.rust-lang.org/feed.xml
+    weight: 1.0
+  - name: python-insider
+    kind: rss
+    url: https://blog.python.org/feeds/posts/default
+    weight: 0.8
+  - name: simon-willison
+    kind: rss
+    url: https://simonwillison.net/atom/everything/
+    weight: 1.0
+  - name: kubernetes-blog
+    kind: rss
+    url: https://kubernetes.io/feed.xml
+    weight: 0.6
+  - name: lwn
+    kind: rss
+    url: https://lwn.net/headlines/rss
+    weight: 0.7

@@ -1,0 +1,58 @@
+# {{ L.title }} · {{ issue.date }}
+
+{{ issue.greeting_line }}
+{% if issue.theme and issue.theme != 'none' %}
+
+_{{ issue.theme }}_
+{% endif %}
+
+{% if not issue.top_stories and not issue.more_stories %}
+_{{ L.empty }}_
+
+{% endif %}
+{% if issue.top_stories %}
+## {{ L.top }}
+
+{% endif %}
+{% for item in issue.top_stories %}
+### {{ loop.index }}. {{ item.headline }}
+
+{% for b in item.bullets %}
+- {{ b }}
+{% endfor %}
+
+**{{ L.why }}:** {{ item.why_it_matters }}
+{% if item.research %}
+
+**{{ L.context }}:** {{ item.research.context }} **{{ L.key_fact }}:** {{ item.research.key_fact }}
+{% if item.research_sources %}
+
+{{ L.research_sources }}: {% for r in item.research_sources %}[{{ r.title }}]({{ r.url }}){% if not loop.last %} · {% endif %}{% endfor %}{{ '' }}
+{% endif %}
+{% endif %}
+{% if item.excerpt_only %}
+
+_{{ L.excerpt }}_
+{% endif %}
+
+{{ L.source }}: [{{ item.source }}]({{ item.url }}){% for c in item.also_covered %} · {{ L.also }} [{{ c.source }}]({{ c.url }}){% endfor %}{{ '' }}
+
+{% if item.follow_up_of %}
+{{ L.follow }} {{ item.follow_up_of.day }}: [{{ L.earlier }}]({{ item.follow_up_of.url }})
+
+{% endif %}
+{% endfor %}
+{% if issue.more_stories %}
+## {{ L.more }}
+
+{% endif %}
+{% for item in issue.more_stories %}
+- **{{ item.headline }}** — {{ item.bullets[0] if item.bullets else '' }} [{{ item.source }}]({{ item.url }}){% if item.excerpt_only %} · {{ L.excerpt_short }}{% endif %}{% if item.follow_up_of %} · {{ L.follow_short }}{% endif %}{{ '' }}
+{% endfor %}
+{% if issue.skipped_note %}
+
+_{{ issue.skipped_note }}_
+{% endif %}
+
+---
+{{ L.generated }} · prompt {{ issue.metadata.get('prompt_version', '?') }} · model {{ issue.metadata.get('model_fast', '?') }} · {{ L.cost }} ${{ '%.4f' % issue.metadata.get('cost_usd', 0) }}

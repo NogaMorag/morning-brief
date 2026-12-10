@@ -1,0 +1,52 @@
+# 07:00 Asia/Jerusalem = 04:00 UTC in summer (IDT) and 05:00 UTC in winter (IST). Cron has no timezone and GitHub often
+# starts it late, so both lines run and the first one at or after 07:00 local produces the issue; later ones skip.
+name: daily-brief
+on:
+  schedule:
+    - cron: "0 4 * * *"
+    - cron: "0 5 * * *"
+  workflow_dispatch:
+concurrency:
+  group: daily-brief  # two late runs must not both think the issue is still due
+jobs:
+  brief:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      SMTP_HOST: ${{ secrets.SMTP_HOST }}
+      SMTP_PORT: ${{ secrets.SMTP_PORT }}
+      SMTP_USER: ${{ secrets.SMTP_USER }}
+      SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+      MAIL_TO: ${{ secrets.MAIL_TO }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync
+      - name: offline tests first
+        run: uv run pytest -q -m "not judge"
+      - name: restore story memory and store
+        uses: actions/cache@v6
+        with:
+          path: |
+            data/brief.sqlite
+            data/chroma
+            data/embeddings-cache.sqlite
+          key: morning-brief-data-${{ github.run_id }}
+          restore-keys: morning-brief-data-
+      - name: run
+        # Exit 2 means the issue went out with a note: keep the job green so the delivery record is cached.
+        run: |
+          set +e
+          uv run morning-brief run --channels file --data-dir data --out out ${{ github.event_name == 'schedule' && '--not-before 7' || '' }}  # add ,email to --channels only after SMTP secrets are set
+          code=$?
+          if [ "$code" = "2" ]; then echo "::warning::partial issue"; exit 0; fi
+          exit $code
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: brief-${{ github.run_id }}
+          path: |
+            out/
+            data/runs/
+          retention-days: 14
