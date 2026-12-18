@@ -11,7 +11,7 @@ Four parts, run with `make eval` (paid) and in offline mode in CI (`python -m ev
 
 ## Baseline
 
-_Paste the table from `docs/eval-latest.md` after the first live run, with the date._
+Live run of 2026-12-06 (full report: [eval-latest.md](eval-latest.md)): relevance precision@8 8/8, Spearman 0.53; faithfulness agreement 5/6 (kappa 0.67); grouping precision 4/4, recall 4/4; injection 5/5. All thresholds met on these small sets.
 
 ## Before / after
 

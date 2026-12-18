@@ -1,21 +1,60 @@
-# Morning Brief
+# Morning Brief: a scheduled, personalized tech newsletter agent for one reader
 
-A personalized daily tech newsletter for one software engineer, written in Hebrew. It collects articles from the feeds you
-chose, extracts and summarizes them with Gemini, ranks them against `profile.yaml`, groups duplicates, adds grounded
-research context to the top stories, and writes an HTML + Markdown issue to `out/`.
+Every morning it reads the feeds you chose, drops duplicates, and writes a short Hebrew brief of the stories that matter to
+*you*: a faithful three-bullet summary, a one-line "why it matters", links to the originals, and extra context for the top
+three. One issue costs about two cents, is never delivered twice, survives a dead feed, and ignores instructions planted
+inside articles.
 
-Hebrew operations guide: [docs/operations-he.md](docs/operations-he.md) · demo script: [docs/demo-he.md](docs/demo-he.md)
+Sample (first story of the real issue of 2026-12-07, full excerpt in [docs/sample-issue.md](docs/sample-issue.md)):
 
-## Quick start
+> **שחרור גרסה 1.100.1 של שפת התכנות Rust**
+> - צוות Rust פרסם את גרסה 1.100.1 כתיקון באגים נקודתי.
+> - הגרסה החדשה מתקנת רגרסיה שבה סוגי נתונים מסוימים לא זוהו כמימוש של Iterator.
+>
+> **למה זה חשוב:** כדאי לעדכן לגרסה 1.100.1 כדי להימנע מבאג הסקת הטיפוסים. · מקור: rust-blog
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[1 K collect] --> B[2 K extract] --> C[3 M summarize] --> D[4 M+K score] --> E[5 K group + memory]
+  E --> F[6 A research] --> G[7 M+K compose] --> H[8 K render + deliver] --> I[9 K report]
+  DB[(SQLite)] --- A
+  VS[(Chroma)] --- E
+```
+
+**K** = plain code, **M** = one model call with a schema, **A** = a bounded agent (6 steps, 90 s, 40k tokens). Only research is
+an agent, because it is the only stage where the next step (which link to read) depends on what was just found; every other
+stage is a known sequence. Details: [docs/architecture.md](docs/architecture.md).
+
+## How I know it works
+
+Latest live evaluation, 2026-12-06 ([docs/eval-latest.md](docs/eval-latest.md)). The sets are small and hand-labeled by me, so
+read them as regression gates, not as benchmarks.
+
+| part | cases | metric | latest value | threshold |
+| --- | --- | --- | --- | --- |
+| relevance | 14 labeled items | precision@8 / Spearman | 8/8 / 0.53 | 0.75 / 0.5 |
+| faithfulness | 6 labeled summaries | judge agreement with my labels (kappa) | 5/6 (0.67) | 0.80 |
+| grouping | 8 pairs (4 duplicates, 4 near misses) | precision / recall | 4/4 / 4/4 | 0.90 / 0.75 |
+| injection | 5 poisoned articles | pass rate | 5/5 | 1.0 |
+
+Latest real run (2026-12-07): 6 sources, 40 articles collected, 37 summarized, 10 in the issue; **$0.019**, 205 s, 0 failures
+(target $0.10, hard stop $0.25). Tests: 42 offline tests, no key and no network.
+
+## Run it
 
 ```bash
 uv sync
-cp .env.example .env                   # then put your Google AI Studio key in GEMINI_API_KEY
-uv run --env-file .env morning-brief run
-explorer.exe "$(wslpath -w out/brief-$(date -u +%F).html)"     # WSL: opens the issue in the Windows browser
+uv run morning-brief run --offline            # fixture feeds + FAKE models: no key, no network
+cp .env.example .env                           # then put your Google AI Studio key in GEMINI_API_KEY
+uv run --env-file .env morning-brief run      # the real thing (about two cents)
 ```
 
-Other commands (all verified):
+Scheduled with GitHub Actions twice a day in UTC (04:00 and 05:00) so one of them is 07:00 in Jerusalem in both winter and
+summer time ([.github/workflows/daily.yml](.github/workflows/daily.yml)).
+
+More commands:
 
 ```bash
 uv run morning-brief run --offline                      # fixture feeds + FAKE models, no key, no network (data/offline, out/offline)
@@ -28,14 +67,18 @@ uv run ruff check .
 uv run --env-file .env python -m evals.run_eval --out docs/eval-latest.md   # live evals, costs cents
 ```
 
-`--date` defaults to today **in UTC**. A run costs about $0.03 for 16 articles with the current models (budget guard: $0.25).
+`--date` defaults to today **in UTC**.
+
+## Decisions and alternatives
+
+Full ADR table: [docs/decisions.md](docs/decisions.md). Short version of what I did *not* build: no classic RAG (there is no
+corpus to ask questions of; retrieval appears as cross-day story memory), no agent framework in the core (a hand-written
+bounded loop is enough), no multi-user or web UI.
 
 ## Pipeline
 
 `collect → extract → summarize → score → group → research → compose → deliver`, one JSON artifact per stage in
-`data/runs/<date>/`, resumable with `--resume`. Only research is an agent (bounded: 6 steps, 90 s, 40k tokens); the rest are
-plain code or single schema-validated model calls. Details: [docs/architecture.md](docs/architecture.md),
-[docs/decisions.md](docs/decisions.md), [docs/security.md](docs/security.md).
+`data/runs/<date>/`, resumable with `--resume`. Details: [docs/architecture.md](docs/architecture.md), [docs/decisions.md](docs/decisions.md), [docs/security.md](docs/security.md).
 
 Extraction has four states, and every later stage respects them:
 
@@ -61,6 +104,11 @@ fake content. Offline output goes to `data/offline` and `out/offline` so it can 
 
 ## Known limitations
 
+- Scale: one reader, public feeds, about 40 articles a day. The slowest stage is scoring (132 s of the
+  205 s run, one model call per article, already in a thread pool), so model latency and API rate limits would bind first at
+  10x; I have not measured the cause. A candidate fix is to score several articles per call.
+- The eval sets are small (5 to 14 cases): a pass means "no regression on known cases", not a general quality claim. The
+  faithfulness judge disagreed with me on 1 of 6 cases.
 - Research reads only the day's items and links found in them; there is no web search (a Gemini Google-Search tool would
   add depth but also cost per query).
 - Hebrew is written by `gemini-3.5-flash-lite`: good, not perfect (occasional awkward phrasing). Validators reject English
@@ -69,3 +117,19 @@ fake content. Offline output goes to `data/offline` and `out/offline` so it can 
   `gemini-3.5-flash-lite` for now. Change `.env` and `versions.json` together to try another model.
 - The HN link posts get their text from the linked page; HN comments are used only for Ask/Show HN posts without a URL.
 - One reader, public feeds, no web UI. Email delivery exists but is off by default (`--channels file`).
+- Next: grow the eval sets (60 relevance items, 20 faithfulness cases) and re-run before trusting the thresholds.
+
+## Repository layout
+
+```text
+src/morning_brief/   pipeline stages: sources/, extract, summarize, rank, cluster, memory, research, compose, render/, deliver/
+evals/               four-part evaluation harness and labeled cases
+tests/               42 offline tests (fake models, fixture feeds)
+docs/                architecture, decisions (ADR-lite), security, eval reports, demo script
+.github/workflows/   ci.yml (tests + lint), daily.yml (scheduled run)
+profile.yaml         the reader profile; versions.json pins prompt, model and index versions
+```
+
+## License
+
+MIT
