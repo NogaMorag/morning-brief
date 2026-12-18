@@ -15,10 +15,9 @@ Live run of 2026-12-06 (full report: [eval-latest.md](eval-latest.md)): relevanc
 
 ## Before / after
 
-| change | date | metric | before | after |
-| --- | --- | --- | --- | --- |
-| _e.g. prompt summarize.v2_ | | faithfulness agreement | | |
+No before/after comparison has been recorded yet. The next one: re-run the eval after the next prompt change and record the
+metric here with its date.
 
 ## Error analysis log
 
-_One entry per real issue reviewed: date, failures tagged by stage, the fix applied, the regression case added._
+No entries yet. Format when added: date, failures tagged by stage, the fix applied, the regression case added.

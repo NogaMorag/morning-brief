@@ -40,7 +40,7 @@ read them as regression gates, not as benchmarks.
 | injection | 5 poisoned articles | pass rate | 5/5 | 1.0 |
 
 Latest real run (2026-12-07): 6 sources, 40 articles collected, 37 summarized, 10 in the issue; **$0.019**, 205 s, 0 failures
-(target $0.10, hard stop $0.25). Tests: 42 offline tests, no key and no network.
+(target $0.10, hard stop $0.25). Tests: 44 offline tests, no key and no network.
 
 ## Run it
 
@@ -62,7 +62,7 @@ uv run --env-file .env morning-brief run --date 2026-12-06 --resume   # reuse st
 uv run --env-file .env morning-brief run --stop-after summarize       # stop after a stage
 uv run morning-brief preview [--date YYYY-MM-DD]        # print a stored issue (Markdown)
 uv run morning-brief report  [--date YYYY-MM-DD]        # print the run report: stages, failures, cost
-uv run pytest -q                                        # 42 offline tests, free
+uv run pytest -q                                        # 44 offline tests, free
 uv run ruff check .
 uv run --env-file .env python -m evals.run_eval --out docs/eval-latest.md   # live evals, costs cents
 ```
@@ -124,7 +124,7 @@ fake content. Offline output goes to `data/offline` and `out/offline` so it can 
 ```text
 src/morning_brief/   pipeline stages: sources/, extract, summarize, rank, cluster, memory, research, compose, render/, deliver/
 evals/               four-part evaluation harness and labeled cases
-tests/               42 offline tests (fake models, fixture feeds)
+tests/               44 offline tests (fake models, fixture feeds)
 docs/                architecture, decisions (ADR-lite), security, eval reports, demo script
 .github/workflows/   ci.yml (tests + lint), daily.yml (scheduled run)
 profile.yaml         the reader profile; versions.json pins prompt, model and index versions

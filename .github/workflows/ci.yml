@@ -8,6 +8,8 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2
       - run: uv sync
       - run: uv run ruff check .
+      - name: secrets scan (prints locations only, never values)
+        run: uv run python scripts/secrets_scan.py
       - run: uv run pytest -q -m "not judge"
       - name: offline end-to-end run (fixture feeds, fake models)
         run: uv run morning-brief run --offline --date 2026-10-03 --data-dir data --out out
