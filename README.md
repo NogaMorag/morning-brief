@@ -10,7 +10,7 @@ Hebrew operations guide: [docs/operations-he.md](docs/operations-he.md) · demo 
 
 ```bash
 uv sync
-cp env.example .env                   # then put your Google AI Studio key in GEMINI_API_KEY
+cp .env.example .env                   # then put your Google AI Studio key in GEMINI_API_KEY
 uv run --env-file .env morning-brief run
 explorer.exe "$(wslpath -w out/brief-$(date -u +%F).html)"     # WSL: opens the issue in the Windows browser
 ```
@@ -23,7 +23,7 @@ uv run --env-file .env morning-brief run --date 2026-12-06 --resume   # reuse st
 uv run --env-file .env morning-brief run --stop-after summarize       # stop after a stage
 uv run morning-brief preview [--date YYYY-MM-DD]        # print a stored issue (Markdown)
 uv run morning-brief report  [--date YYYY-MM-DD]        # print the run report: stages, failures, cost
-uv run pytest -q                                        # 39 offline tests, free
+uv run pytest -q                                        # 42 offline tests, free
 uv run ruff check .
 uv run --env-file .env python -m evals.run_eval --out docs/eval-latest.md   # live evals, costs cents
 ```

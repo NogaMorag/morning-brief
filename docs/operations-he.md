@@ -30,7 +30,7 @@ collect → extract → summarize → score → group → research → compose �
 ## התקנה
 
 1. `cd ~/projects/morning-brief && uv sync`
-2. המפתח: בקובץ `.env` בשורה `GEMINI_API_KEY=...` (מפתח של Google AI Studio). הקובץ לא נכנס ל-git. אם אין לך `.env`: `cp env.example .env`.
+2. המפתח: בקובץ `.env` בשורה `GEMINI_API_KEY=...` (מפתח של Google AI Studio). הקובץ לא נכנס ל-git. אם אין לך `.env`: `cp .env.example .env`.
 3. מודלים: `MODEL_FAST`, `MODEL_SMART`, `EMBEDDING_MODEL` ב-`.env`. הערכים חייבים להתאים ל-`versions.json`, אחרת ההרצה נעצרת לפני כל קריאה (קוד יציאה 5).
 4. מקורות ותחומי עניין: `profile.yaml`.
 

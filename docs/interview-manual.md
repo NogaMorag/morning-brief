@@ -184,7 +184,7 @@ Writes `out/brief-<date>.html` and `.md`. Email exists (SMTP) but is off by defa
 ```bash
 cd ~/projects/morning-brief
 uv sync
-cp env.example .env          # only if .env does not exist
+cp .env.example .env          # only if .env does not exist
 ```
 Edit `.env`: put your Google AI Studio key in `GEMINI_API_KEY=` (no quotes). Never commit it (`.env` is in `.gitignore`).
 Models in `.env` must match `versions.json` or the run stops with exit code 5 before spending anything.
