@@ -199,7 +199,7 @@ uv run morning-brief preview                       # print the latest issue
 uv run morning-brief report                        # print the run report (cost, failures)
 uv run --env-file .env morning-brief run --resume  # reuse finished stage files of the same date
 uv run --env-file .env morning-brief run --stop-after summarize
-uv run pytest -q                                   # 40 offline tests
+uv run pytest -q                                   # 44 offline tests
 uv run ruff check .
 uv run --env-file .env python -m evals.run_eval --out docs/eval-latest.md   # live evals, costs cents
 ```
