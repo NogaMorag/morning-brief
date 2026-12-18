@@ -2,6 +2,17 @@
 
 ## The pipeline
 
+```mermaid
+flowchart LR
+  A[1 K collect] --> B[2 K extract] --> C[3 M summarize] --> D[4 M+K score] --> E[5 K group + memory]
+  E --> F[6 A research] --> G[7 M+K compose] --> H[8 K deliver] --> I[9 K report]
+  DB[(SQLite)] --- A
+  VS[(Chroma)] --- E
+```
+
+K = plain code, M = one model call with a schema, A = a bounded agent (6 steps, 90 s, 40k tokens). Stage 5 also calls the
+embeddings API. Decisions and alternatives: [decisions.md](decisions.md).
+
 Nine stages, one run per morning. Each stage writes an artifact to `data/runs/<date>/<stage>.json`; `--resume` skips
 stages whose artifact exists. One failing feed, article or model call is a line in the run report, never a dead run.
 
@@ -53,5 +64,6 @@ missing prompt file (checked before any model call).
 ## Known limitations
 
 - Single reader; no auth; no UI. Scaling note: summarize once per article, rank per reader, queue the feeds.
-- The judge is a model; weekly hand checks of ten answers.
+- The faithfulness judge is a model: it agreed with my labels on 5 of 6 cases (kappa 0.67), so its verdicts need spot checks by hand.
 - Research reads only links from the day's items; no web search.
+- The eval sets are small (5 to 14 cases); thresholds are regression gates, not quality guarantees. Next: grow them and re-run.
