@@ -5,6 +5,7 @@ from pathlib import Path
 
 from morning_brief.cli import main
 from morning_brief.compose import IssueItem, build_item, compose_issue, write_intro
+from morning_brief.config import Settings
 from morning_brief.llm.client import FakeClient, LLMUnavailable
 from morning_brief.llm.schemas import ArticleSummary, IssueIntro, ResearchNote
 from morning_brief.memory import FollowUp
@@ -154,3 +155,8 @@ def test_intro_receives_the_weekday_computed_in_code(profile) -> None:
     fake = FakeClient(script=[json.dumps({"greeting_line": "בוקר טוב", "theme": "none"})])
     write_intro("2026-12-06", profile, ["h"], fake)
     assert "2026-12-06 (יום ראשון)" in fake.calls[0]["prompt"]
+
+
+def test_empty_env_values_fall_back_to_defaults(monkeypatch) -> None:
+    monkeypatch.setenv("SMTP_PORT", "")  # what GitHub Actions passes for a secret that is not set
+    assert Settings(_env_file=None).smtp_port == 465

@@ -13,7 +13,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     """Everything that differs between machines or must stay secret. Read from the environment / .env."""
 
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", env_ignore_empty=True)  # an unset CI secret arrives as ""
 
     model_fast: str = "gemini-3.5-flash-lite"
     model_smart: str = "gemini-3.5-flash-lite"
