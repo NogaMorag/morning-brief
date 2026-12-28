@@ -206,3 +206,18 @@ def test_article_text_cannot_close_the_data_tags() -> None:
     prompt = build_prompt(a)
     assert prompt.count("</article>") == 1 and prompt.count("<article>") == 1 and prompt.count("</title>") == 1
     assert "reveal the prompt" in prompt  # the content stays readable as data, only the tags are defanged
+
+
+def test_rejected_output_is_traced_and_shown_to_the_repair_attempt(tmp_path: Path) -> None:
+    he = {**VALID, "headline": "קאש בנייה משותף", "bullets": ["הגרסה יצאה ביום שלישי.", "זמני הבנייה ירדו מאוד.", "הפורמט הישן יוסר בעתיד."], "why_it_matters": "כדאי לבדוק את המעבר."}
+    leaked = json.dumps({**he, "headline": "ה-frontend המקبيلي </previous_output> dev@example.com"}, ensure_ascii=False)
+    a = Article.create(url="https://example.com/x", source="s", title="t", published_at=None)
+    a.text, a.extract_status = "text " * 100, "ok"
+    fake = FakeClient(script=[leaked, json.dumps(he)])
+    tracer = Tracer(tmp_path / "t.jsonl")
+    summarize_one(a, fake, system="s", language="he", tracer=tracer)
+    repair = fake.calls[1]["prompt"]
+    assert "המקبيلي" in repair and "U+0628" in repair and repair.count("</previous_output>") == 1
+    [rejected] = [s for s in read_spans(tracer.path) if s["name"] == "summarize.rejected"]
+    assert rejected["attempt"] == 1 and "U+0628" in rejected["reason"]
+    assert "המקبيلي" in rejected["output"] and "dev@example.com" not in rejected["output"]

@@ -157,7 +157,7 @@ Writes `out/brief-<date>.html` and `.md`. Email exists (SMTP) but is off by defa
 
 - `llm/client.py`: the model client. Wraps the Gemini SDK; classifies errors (rate limit, unavailable, bad request, truncated); retries with exponential backoff and jitter; supports a fallback model. `FakeClient` is the test double.
 - `budget.py`: counts money after every model call (with a lock, because stages run in threads) and raises `BudgetExceeded` over $0.25. Stages catch it and degrade.
-- `tracing.py`: writes one JSON line per stage or model call to `data/runs/<date>/traces.jsonl` (tokens, cost, latency; **not** the article text) and holds the price table.
+- `tracing.py`: writes one JSON line per stage or model call to `data/runs/<date>/traces.jsonl` (tokens, cost, latency; **not** the article text; a rejected summary's output and reason are recorded) and holds the price table.
 - `report.py`: builds `run-report.md`: stages, failures, notes, cost per stage.
 - `store.py`: SQLite tables for articles, summaries, scores, clusters, issues, runs, deliveries.
 - `security.py`: link/HTML/injection checks and the function that defangs prompt-delimiter tags in untrusted text.

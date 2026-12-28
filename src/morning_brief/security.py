@@ -24,7 +24,7 @@ class PolicyResult:
         return not self.violations
 
 
-DELIMITERS = re.compile(r"<\s*/?\s*(article|item|headlines|notes|note|title|reader_profile)\b[^>]*>", re.IGNORECASE)
+DELIMITERS = re.compile(r"<\s*/?\s*(article|item|headlines|notes|note|title|reader_profile|previous_output)\b[^>]*>", re.IGNORECASE)
 
 
 def neutralize_delimiters(text: str) -> str:

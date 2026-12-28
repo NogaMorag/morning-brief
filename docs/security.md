@@ -35,5 +35,5 @@ secrets audit (`ch24.secrets_audit`) runs over the tree and the git history befo
 | traces | the pipeline | `data/runs/` and CI artifacts | me | 14 days |
 | story memory | the pipeline | Chroma on disk | me | 60 days |
 
-Minimization: no name or email in prompts; traces carry prompt fingerprints, not text; `security.redact` masks emails
+Minimization: no name or email in prompts; traces carry no prompt or article text; the one exception is a summary that failed validation, whose output (at most 2000 characters, passed through `security.redact`) and rejection reason are recorded for debugging; `security.redact` masks emails
 and keys in anything logged.
