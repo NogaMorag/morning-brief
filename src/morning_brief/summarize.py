@@ -15,7 +15,7 @@ from morning_brief.extract import is_summarizable, status_kind
 from morning_brief.llm import prompts
 from morning_brief.llm.client import LLMClient, LLMError, resilient_complete
 from morning_brief.llm.schemas import ArticleSummary, response_format_for
-from morning_brief.security import neutralize_delimiters
+from morning_brief.security import neutralize_delimiters, redact
 from morning_brief.sources.base import Article
 from morning_brief.store import Store
 from morning_brief.tracing import Tracer, estimate_cost
@@ -54,7 +54,8 @@ def check_language(summary: ArticleSummary, language: str, source_text: str = ""
         return
     text = " ".join([summary.headline, *summary.bullets, summary.why_it_matters])
     if FOREIGN_SCRIPT.search(text) and not FOREIGN_SCRIPT.search(source_text):
-        raise ValueError("the entry contains characters from a foreign script (e.g. Arabic); write only in the reader's language")
+        found = ", ".join(f"{c} (U+{ord(c):04X})" for c in list(dict.fromkeys(FOREIGN_SCRIPT.findall(text)))[:10])
+        raise ValueError(f"the entry contains characters from a foreign script: {found}; write only in the reader's language")
     if language != "he":
         return
     hebrew, latin = len(HEBREW.findall(text)), len(LATIN.findall(text))
@@ -91,7 +92,9 @@ def summarize_one(article: Article, client: LLMClient, system: str, *, fallback:
             return summary, usage
         except ValidationError as exc:
             last_error = exc
-            prompt = f"{build_prompt(article)}\n\nYour previous output was rejected by the validator:\n{exc}\n\nReturn a corrected JSON object only."
+            if tracer:
+                tracer.event("summarize.rejected", article.id, attempt=attempt + 1, reason=redact(str(exc))[:500], output=redact(completion.text)[:2000])
+            prompt = f"{build_prompt(article)}\n\n<previous_output>\n{neutralize_delimiters(completion.text[:2000])}\n</previous_output>\n\nYour previous output, shown above, was rejected by the validator:\n{exc}\n\nReturn a corrected JSON object only."
     raise last_error  # type: ignore[misc]
 
 
