@@ -3,7 +3,7 @@
 Backup ready: `out/brief-<date>.html` from a successful run, and `data/runs/<date>/run-report.md`.
 
 - **0:00–0:20** — "Every morning I skim about forty articles from six sources to find the ones that matter. Morning Brief does it
-  for me. This is today's issue, generated at seven, for about two cents." (Screen: the HTML issue.)
+  for me. This is today's issue, generated at seven, for a few cents." (Screen: the HTML issue.)
 - **0:20–1:00** — The diagram. "Nine stages. K is plain code; M stages are single model calls with a schema; one A
   stage is a bounded agent that chooses which items to read. Everything else is a workflow because the code knows the
   next step."

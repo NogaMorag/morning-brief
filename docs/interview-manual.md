@@ -91,7 +91,7 @@ Side systems: SQLite (source of truth), traces (JSONL per run), run report (cost
 
 - **How do you prevent hallucinations?** Prompt rules (only facts in the text, no background from memory); an `is_article=false` escape hatch; excerpts flagged; research restricted to tools whose results are the only allowed evidence and a "NO_ADDITIONAL_CONTEXT" answer; source links come from code; evals with an LLM judge calibrated against my human labels. Be honest: not eliminated, reduced and measured.
 - **How do you handle prompt injection?** Article text is untrusted data inside tags; delimiter tags inside the text are defanged; every model string is checked for links, HTML and instruction echoes; the final issue is checked against allowed URLs; the agent's tools are read-only and `fetch_url` only follows links found in an item it already read; delivery is not a tool. There are 5 injection eval cases (pass rate 1.0).
-- **How do you evaluate it?** `evals/run_eval.py`: relevance (precision@8 and Spearman against 14 labeled items), faithfulness (judge vs 6 human labels, kappa), grouping (8 duplicate pairs), injection (5 cases). Thresholds are a regression gate. Latest live: 1.0 / 0.53 / 0.83 / 1.0 / 1.0 / 1.0. Say the sets are small.
+- **How do you evaluate it?** `evals/run_eval.py`: relevance (precision@8 and Spearman against 14 labeled items), faithfulness (judge vs 6 human labels, kappa), grouping (8 duplicate pairs), injection (5 cases). Thresholds are a regression gate. Latest live (2026-12-29): 1.0 / 0.49 / 0.83 / 1.0 / 1.0 / 1.0, so Spearman is just below its 0.5 threshold. Say the sets are small.
 - **What happens when the API fails?** Retries with exponential backoff and jitter (3 attempts, deadline 150 s), then a fallback model, then a degraded path (neutral score, plain greeting). Every path is traced.
 - **How do you control cost?** Cheap model for bulk work, caching, budget guard at $0.25, per-stage cost in the report. Real: about $0.059 for 40 articles.
 - **Why not RAG?** There is no corpus to query. Retrieval appears where it is useful: story memory (follow-ups) and the research tools.
@@ -199,7 +199,7 @@ uv run morning-brief preview                       # print the latest issue
 uv run morning-brief report                        # print the run report (cost, failures)
 uv run --env-file .env morning-brief run --resume  # reuse finished stage files of the same date
 uv run --env-file .env morning-brief run --stop-after summarize
-uv run pytest -q                                   # 44 offline tests
+uv run pytest -q                                   # 46 offline tests
 uv run ruff check .
 uv run --env-file .env python -m evals.run_eval --out docs/eval-latest.md   # live evals, costs cents
 ```

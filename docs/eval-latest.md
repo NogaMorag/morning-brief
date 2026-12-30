@@ -1,9 +1,9 @@
-# Eval report (live, 2026-12-06)
+# Eval report (live, 2026-12-29)
 
 | metric | value | threshold | ok |
 | --- | --- | --- | --- |
 | relevance_precision_at_8 | 1.0 | 0.75 | yes |
-| relevance_spearman | 0.529 | 0.5 | yes |
+| relevance_spearman | 0.488 | 0.5 | NO |
 | faithfulness_agreement | 0.833 | 0.8 | yes |
 | grouping_precision | 1.0 | 0.9 | yes |
 | grouping_recall | 1.0 | 0.75 | yes |
@@ -17,7 +17,7 @@ injection failures: none
  "relevance": {
   "n": 14,
   "precision_at_8": 1.0,
-  "spearman": 0.529
+  "spearman": 0.488
  },
  "faithfulness": {
   "n": 6,

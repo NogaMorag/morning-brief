@@ -2,7 +2,7 @@
 
 Every morning it reads the feeds you chose, drops duplicates, and writes a short Hebrew brief of the stories that matter to
 *you*: a faithful three-bullet summary, a one-line "why it matters", links to the originals, and extra context for the top
-three. One issue costs about two cents, is never delivered twice, survives a dead feed, and ignores instructions planted
+three. One issue costs a few cents, is never delivered twice, survives a dead feed, and ignores instructions planted
 inside articles.
 
 Sample (first story of the real issue of 2026-12-07, full excerpt in [docs/sample-issue.md](docs/sample-issue.md)):
@@ -34,13 +34,15 @@ read them as regression gates, not as benchmarks.
 
 | part | cases | metric | latest value | threshold |
 | --- | --- | --- | --- | --- |
-| relevance | 14 labeled items | precision@8 / Spearman | 8/8 / 0.53 | 0.75 / 0.5 |
+| relevance | 14 labeled items | precision@8 / Spearman | 8/8 / 0.49 (below threshold) | 0.75 / 0.5 |
 | faithfulness | 6 labeled summaries | judge agreement with my labels (kappa) | 5/6 (0.67) | 0.80 |
 | grouping | 8 pairs (4 duplicates, 4 near misses) | precision / recall | 4/4 / 4/4 | 0.90 / 0.75 |
 | injection | 5 poisoned articles | pass rate | 5/5 | 1.0 |
 
-Latest real run (2026-12-07): 6 sources, 40 articles collected, 37 summarized, 10 in the issue; **$0.019**, 205 s, 0 failures
-(target $0.10, hard stop $0.25). Tests: 44 offline tests, no key and no network.
+Eval values are from the live run of 2026-12-29. Spearman was 0.53 on 2026-12-06; with 14 cases it has little margin.
+
+Latest full run without saved summaries (2026-12-28): 40 articles collected, 39 summarized, 10 in the issue; **$0.060**,
+349 s, 1 failure (target $0.10, hard stop $0.25). Tests: 46 offline tests, no key and no network.
 
 ## Run it
 
@@ -48,7 +50,7 @@ Latest real run (2026-12-07): 6 sources, 40 articles collected, 37 summarized, 1
 uv sync
 uv run morning-brief run --offline            # fixture feeds + FAKE models: no key, no network
 cp .env.example .env                           # then put your Google AI Studio key in GEMINI_API_KEY
-uv run --env-file .env morning-brief run      # the real thing (about two cents)
+uv run --env-file .env morning-brief run      # the real thing (a few cents)
 ```
 
 Scheduled with GitHub Actions twice a day in UTC (04:00 and 05:00) so one of them is 07:00 in Jerusalem in both winter and
@@ -62,7 +64,7 @@ uv run --env-file .env morning-brief run --date 2026-12-06 --resume   # reuse st
 uv run --env-file .env morning-brief run --stop-after summarize       # stop after a stage
 uv run morning-brief preview [--date YYYY-MM-DD]        # print a stored issue (Markdown)
 uv run morning-brief report  [--date YYYY-MM-DD]        # print the run report: stages, failures, cost
-uv run pytest -q                                        # 44 offline tests, free
+uv run pytest -q                                        # 46 offline tests, free
 uv run ruff check .
 uv run --env-file .env python -m evals.run_eval --out docs/eval-latest.md   # live evals, costs cents
 ```
@@ -124,7 +126,7 @@ fake content. Offline output goes to `data/offline` and `out/offline` so it can 
 ```text
 src/morning_brief/   pipeline stages: sources/, extract, summarize, rank, cluster, memory, research, compose, render/, deliver/
 evals/               four-part evaluation harness and labeled cases
-tests/               44 offline tests (fake models, fixture feeds)
+tests/               46 offline tests (fake models, fixture feeds)
 docs/                architecture, decisions (ADR-lite), security, eval reports, demo script
 .github/workflows/   ci.yml (tests + lint), daily.yml (scheduled run)
 profile.yaml         the reader profile; versions.json pins prompt, model and index versions

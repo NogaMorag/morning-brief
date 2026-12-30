@@ -11,7 +11,11 @@ Four parts, run with `make eval` (paid) and in offline mode in CI (`python -m ev
 
 ## Baseline
 
-Live run of 2026-12-06 (full report: [eval-latest.md](eval-latest.md)): relevance precision@8 8/8, Spearman 0.53; faithfulness agreement 5/6 (kappa 0.67); grouping precision 4/4, recall 4/4; injection 5/5. All thresholds met on these small sets.
+Live run of 2026-12-06: relevance precision@8 8/8, Spearman 0.53; faithfulness agreement 5/6 (kappa 0.67); grouping precision 4/4, recall 4/4; injection 5/5. All thresholds met on these small sets.
+
+Live run of 2026-12-29 (full report: [eval-latest.md](eval-latest.md)): relevance precision@8 8/8, **Spearman 0.49, below
+the 0.5 threshold**; faithfulness agreement 5/6 (kappa 0.67); grouping precision 4/4, recall 4/4; injection 5/5. The cause of the
+Spearman drop has not been investigated.
 
 ## Before / after
 
